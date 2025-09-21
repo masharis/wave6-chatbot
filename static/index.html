@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gemini AI Multi-modal</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <button id="chat-btn">Chat</button>
+      <button id="image-btn">Image</button>
+      <button id="document-btn">Document</button>
+      <button id="audio-btn">Audio</button>
+    </nav>
+
+    <div id="chat-section">
+      <h1>Gemini AI Chatbot</h1>
+      <div id="chat-box" class="chat-box"></div>
+      <form id="chat-form">
+        <input type="text" id="user-input" placeholder="Type your message..." autocomplete="off" required />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+
+    <div id="image-section" style="display: none;">
+      <h1>Generate from Image</h1>
+      <form id="image-form">
+        <input type="text" id="image-prompt" placeholder="Enter a prompt" required />
+        <input type="file" id="image-file" accept="image/*" required />
+        <button type="submit">Generate</button>
+      </form>
+      <div id="image-result" class="result-box"></div>
+    </div>
+
+    <div id="document-section" style="display: none;">
+      <h1>Generate from Document</h1>
+      <form id="document-form">
+        <input type="text" id="document-prompt" placeholder="Enter a prompt (optional)" />
+        <input type="file" id="document-file" accept=".pdf,.doc,.docx" required />
+        <button type="submit">Generate</button>
+      </form>
+      <div id="document-result" class="result-box"></div>
+    </div>
+
+    <div id="audio-section" style="display: none;">
+      <h1>Transcript from Audio</h1>
+      <form id="audio-form">
+        <input type="text" id="audio-prompt" placeholder="Enter a prompt (optional)" />
+        <input type="file" id="audio-file" accept="audio/*" required />
+        <button type="submit">Transcript</button>
+      </form>
+      <div id="audio-result" class="result-box"></div>
+    </div>
+
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

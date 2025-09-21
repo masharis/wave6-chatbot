@@ -12,6 +12,7 @@ const upload = multer();
 const GEMINI_MODEL = 'gemini-2.5-flash';
 
 app.use(express.json());
+app.use(express.static('static'));
 
 const port = process.env.PORT || 3000;
 
@@ -54,16 +55,27 @@ app.post('/generate-text', async (req, res) => {
 app.post('/generate-image', upload.single('image'), async (req, res) => {
   try {
     const { prompt } = req.body;
-    const imageBase64 = req.file.buffer.toString('base64');
+    const image = {
+      inlineData: {
+        mimeType: req.file.mimetype,
+        data: req.file.buffer.toString("base64")
+      }
+    };
+
+    const contents = [
+      { text: prompt },
+      image
+    ];
+
     const response = await ai.models.generateContent({
       model: GEMINI_MODEL,
-      contents: prompt,
-      image: imageBase64,
+      contents: contents,
     });
 
-    response.json({ result: extractText(response) });
+    res.json({ result: extractText(response) });
 
   } catch (error) {
+    console.error(error);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
@@ -110,25 +122,61 @@ app.post('/generate-from-audio', upload.single('audio'), async (req, res) => {
 
 });
 
+
 app.post('/api/chat', async (req, res) => {
   try {
-    const { messages } = req.body;
-    if (!Array.isArray(messages)) throw new Error('Messages must be an array');
+    const { conversation } = req.body;
+    if (!Array.isArray(conversation)) {
+      return res.status(400).json({
+        success: false,
+        data: null,
+        message: 'Invalid request body'
+      });
+    }
 
-    const contents = messages.map(msg => ({
+    let dataIsInvalid = false;
+    conversation.forEach(item => {
+
+      if (!item) {
+        dataIsInvalid = true;
+      } else if (typeof item !== 'object') {
+        dataIsInvalid = true;
+      } else if (!item.role || !item.message) {
+        dataIsInvalid = true;
+      }
+    });
+
+    if (dataIsInvalid) {
+      return res.status(400).json({
+        success: false,
+        data: null,
+        message: 'Invalid request body'
+      });
+    }
+
+    //mapping
+    const contents = conversation.map(msg => ({
       role: msg.role,
-      parts: [{ text: msg.content }]
+      parts: [{ text: msg.message }],
     }));
 
     const resp = await ai.models.generateContent({
       model: GEMINI_MODEL,
-      messages,
+      contents: contents,
     });
 
     const text = extractText(resp);
-    res.json({ text });
+    res.json({
+      success: true,
+      data: text,
+      message: 'Success'
+    });
 
   } catch (error) {
-    res.status(500).json({ error: 'Internal Server Error' });
+    res.status(500).json({
+      success: false,
+      message: 'Internal Server Error',
+      error: error.message
+    });
   }
 });
